@@ -48,3 +48,35 @@ patch needs no coding.
 **Lowest-risk option:** the D-pad patch is self-contained. Copy only
 `bin/dpad_hook.jar` into `/mnt/app/eso/hmi/lsd/jars/` — no native hook, no config edit,
 uninstall is deleting the file.
+
+## Route guidance
+
+Route guidance needs no cluster coding, but it does have requirements of its own:
+
+- **The HARMAN iAP2 stack**, i.e. an `mm-ipod` binary at
+  `/mnt/app/armle/usr/sbin/mm-ipod`. The installer puts a small shim in front of it and
+  keeps the original beside it as `mm-ipod.orig`. Units without that binary are not
+  supported by this half of the patch set.
+- **About 35 MB free on `/mnt/app`** for the maneuver frames. The installer checks with
+  `df` and refuses rather than filling the partition.
+- **A cluster with the maneuver tile** — the Virtual Cockpit's own turn-by-turn tile,
+  the one the built-in navigation uses. That is what the patch draws into.
+
+### Which navigation apps
+
+The patch draws what the phone publishes over CarPlay, nothing more:
+
+| App | Maneuvers in the cluster |
+|---|---|
+| **Apple Maps** | yes |
+| **Google Maps** | yes |
+| Waze | no — it publishes no route-guidance data over CarPlay |
+
+There is nothing on the head-unit side that can make Waze work: the data never leaves
+the phone. If a Waze release starts sending it, the maneuvers appear with no change here.
+
+Google Maps is coarser than Apple Maps about what it sends. It publishes a sliding
+window of the next two maneuvers rather than a full list, its distances come in steps
+(500, 300, 200 m, then tens close in), and while the car is standing still it may stop
+publishing altogether. The patch is built around that: the last maneuver stays on screen
+rather than blanking when the phone goes quiet.

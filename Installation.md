@@ -92,7 +92,14 @@ Lay the card out like this:
 /mod/carplay/bin/coverart_hook.jar
 /mod/carplay/bin/dpad_hook.jar
 /mod/carplay/bin/libcarplay_hook.so
+/mod/carplay/bin/rgd_hook.jar          <- route guidance
+/mod/carplay/bin/librgd_hook.so        <- route guidance
+/mod/carplay/bin/rgd_frames/           <- route guidance, ~3600 files
 ```
+
+To install without route guidance, leave the three `rgd` entries off the card **and**
+put an empty file at `/mod/carplay/NO_RGI` — the marker is what tells the installer the
+omission was deliberate.
 
 Insert the card and run `Advanced Settings → Run Custom Script`. It locates the payload,
 installs, and prints what it did.
@@ -101,6 +108,9 @@ Then reboot the unit.
 
 To uninstall this way, create an empty file `/mod/carplay/UNINSTALL` on the card and run
 the custom script again.
+
+Copying the frames takes a few minutes on both routes; there are about 3600 of them and
+the unit has no archive tool to unpack a single file with.
 
 > Give the writes a moment before rebooting — the installer calls `sync` and waits, but a
 > forced reboot immediately afterwards can still leave a file truncated, and you will be
@@ -152,16 +162,76 @@ Save and quit (`:wq`), then `sync`, wait a few seconds, and reboot.
 **Only want the touchpad D-pad?** Step 1's first line plus its `chmod` is the whole
 install — no hook, no config edit.
 
+### Route guidance, by hand
+
+Route guidance is independent of the config edit above: it does not touch
+`smartphone_integrator.json` at all. It needs its two files, the frames, and a shim in
+front of `mm-ipod`.
+
+```sh
+# 1. the jar and the hook
+cp bin/rgd_hook.jar   /mnt/app/eso/hmi/lsd/jars/
+cp bin/librgd_hook.so /mnt/app/eso/hmi/lib/
+chmod 755 /mnt/app/eso/hmi/lsd/jars/rgd_hook.jar /mnt/app/eso/hmi/lib/librgd_hook.so
+
+# 2. the maneuver frames
+mkdir -p /mnt/app/eso/hmi/lib/rgd_frames/small /mnt/app/eso/hmi/lib/rgd_frames/large
+cp bin/rgd_frames/small/* /mnt/app/eso/hmi/lib/rgd_frames/small/
+cp bin/rgd_frames/large/* /mnt/app/eso/hmi/lib/rgd_frames/large/
+
+# 3. keep the real mm-ipod, under its own name
+mkdir -p /mnt/app/armle/usr/sbin/rgd_real
+cp -p /mnt/app/armle/usr/sbin/mm-ipod /mnt/app/armle/usr/sbin/rgd_real/mm-ipod
+cp -p /mnt/app/armle/usr/sbin/mm-ipod /mnt/app/armle/usr/sbin/mm-ipod.orig
+```
+
+Then write the shim with `vi /mnt/app/armle/usr/sbin/mm-ipod`, replacing the binary with
+exactly this:
+
+```sh
+#!/bin/sh
+[ -f /mnt/app/rgd_disable ] || LD_PRELOAD=/mnt/app/eso/hmi/lib/librgd_hook.so
+export LD_PRELOAD
+exec /mnt/app/armle/usr/sbin/rgd_real/mm-ipod "$@"
+```
+
+`chmod 755 /mnt/app/armle/usr/sbin/mm-ipod`, then `sync` and reboot.
+
+The real binary has to keep the name `mm-ipod` inside `rgd_real/`: the hook only arms
+itself when `argv[0]`'s basename is that, so a renamed copy loads the library and then
+does nothing.
+
+## Turning route guidance off without uninstalling
+
+```sh
+mount -uw /mnt/app
+touch /mnt/app/rgd_disable
+```
+
+Reboot. Both halves read that file: the shim skips the `LD_PRELOAD`, and the HMI patch
+returns before it starts anything, so the cluster keeps its own navigation exactly as
+stock. Delete the file and reboot to turn it back on. Cover art and the D-pad are not
+affected.
+
+Installing without it in the first place: `RGI=0 sh install.sh` on the network route,
+or the `NO_RGI` marker on the card.
+
 ## What the installer changes
 
 | Path | Change | Backup |
 |---|---|---|
+| `/mnt/app/eso/hmi/lsd/jars/rgd_hook.jar` | new file (route guidance) | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/librgd_hook.so` | new file (route guidance) | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/rgd_frames/` | new directory, ~3600 PNGs, ~35 MB | — (delete to undo) |
+| `/mnt/app/armle/usr/sbin/mm-ipod` | replaced by a shim that preloads the hook | `mm-ipod.orig`, plus the real binary at `rgd_real/mm-ipod` |
 | `/mnt/app/eso/hmi/lsd/jars/coverart_hook.jar` | new file | — (delete to undo) |
 | `/mnt/app/eso/hmi/lsd/jars/dpad_hook.jar` | new file | — (delete to undo) |
 | `/mnt/app/eso/hmi/lib/libcarplay_hook.so` | new file | — (delete to undo) |
 | `/mnt/system/etc/eso/production/smartphone_integrator.json` | one `LD_PRELOAD` entry added to the `carplay` child's `envs` | `…json.orig`, written once |
 
-Nothing stock is overwritten, so only that one config needs a backup. The edit is
+`mm-ipod` is the one stock binary that is replaced, and it lives on `/mnt/app`, not on
+the flash partition; the installer keeps two copies of the original before touching it.
+Everything else is a new file. The edit is
 line-based on purpose: the file is JSON with `#` metadata and `##` comment lines that any
 JSON rewriter would silently drop, and it is written *through* the existing file rather
 than replacing it, so the config keeps its own mode and owner.

@@ -115,6 +115,40 @@ In the log:
 
 and on the Java side `State reset (prevCrc=...)`.
 
+## Route guidance
+
+Its log is always on and needs no marker. It is capped at 512 KB and written in place,
+so it cannot grow without bound:
+
+```sh
+cat /mnt/app/rgd_hook.log
+```
+
+**No maneuver appears at all.** In order of likelihood:
+
+1. **The app.** Waze sends no route guidance over CarPlay; Apple Maps and Google Maps
+   both do. Try Apple Maps before suspecting the patch.
+2. **The shim did not take.** `ls -l /mnt/app/armle/usr/sbin/mm-ipod` — it should be a
+   few hundred bytes (a shell script), not several megabytes. If it is still the binary,
+   the install did not finish.
+3. **The phone was plugged in before the reboot.** The native half is loaded when
+   `mm-ipod` starts, which is when the phone is attached. Unplug and plug back in.
+4. **The off switch is on.** `ls /mnt/app/rgd_disable` — if that file exists, delete it
+   and reboot.
+
+**The maneuver tile shows a maneuver that is out of date.** Standing still, Google Maps
+stops publishing altogether, and the patch deliberately holds the last maneuver rather
+than blanking the tile. It updates as soon as the phone says anything.
+
+**The built-in navigation cannot plan a route after a CarPlay route.** That was a real
+defect, fixed on 2026-09-06: the patch kept telling the cluster route guidance was
+active after its own route had ended. If you see it on an older build, a reboot clears
+it and an upgrade prevents it.
+
+**The maneuver tile is empty for a few seconds mid-route.** Driving through a waypoint of
+a multi-stop route ends one route and starts the next; the phone publishes nothing in
+between. The tile holds the last maneuver for about four seconds to cover that.
+
 ## Recovery
 
 If the HMI does not come up after a reboot, **telnet on port 23 still works** and does not
@@ -123,7 +157,20 @@ depend on the HMI or on sshd. Get in and delete the jars:
 ```sh
 rm /mnt/app/eso/hmi/lsd/jars/coverart_hook.jar
 rm /mnt/app/eso/hmi/lsd/jars/dpad_hook.jar
+rm /mnt/app/eso/hmi/lsd/jars/rgd_hook.jar
 ```
 
-then reboot. That alone returns the HMI to stock; the native hook and the config entry are
-harmless without the jars, and `uninstall.sh` cleans them up afterwards.
+then reboot. That alone returns the HMI to stock; the native hooks and the config entry
+are harmless without the jars, and `uninstall.sh` cleans them up afterwards.
+
+**If CarPlay itself will not start** — the screen stays black or the phone never
+connects — suspect the `mm-ipod` shim and put the original back:
+
+```sh
+mount -uw /mnt/app
+cat /mnt/app/armle/usr/sbin/mm-ipod.orig > /mnt/app/armle/usr/sbin/mm-ipod
+chmod 755 /mnt/app/armle/usr/sbin/mm-ipod
+```
+
+Unplug and replug the phone. Creating `/mnt/app/rgd_disable` has the same effect without
+restoring anything, and is the quicker thing to try first.
