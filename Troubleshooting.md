@@ -117,12 +117,28 @@ and on the Java side `State reset (prevCrc=...)`.
 
 ## Route guidance
 
-Its log is always on and needs no marker. It is capped at 512 KB and written in place,
-so it cannot grow without bound:
+Two logs, both always on and needing no marker. The first is capped at 512 KB and
+written in place, so it cannot grow without bound; the second is truncated each time the
+renderer's supervisor starts:
 
 ```sh
-cat /mnt/app/rgd_hook.log
+cat /mnt/app/rgd_hook.log      # the native hook: what the phone published
+cat /mnt/app/rgd_render.log    # the renderer: what it drew
 ```
+
+A healthy renderer start looks like this — four shaders, loaded from their compiled
+blobs, then the engine waiting for something to draw:
+
+```
+render: main.vert from blob /mnt/app/eso/hmi/lib/shaders/main.vert.bin (1060 bytes, status 0)
+render: main.frag from blob /mnt/app/eso/hmi/lib/shaders/main.frag.bin (11132 bytes, status 0)
+render: fxaa.vert from blob /mnt/app/eso/hmi/lib/shaders/fxaa.vert.bin (472 bytes, status 0)
+render: fxaa.frag from blob /mnt/app/eso/hmi/lib/shaders/fxaa.frag.bin (2112 bytes, status 0)
+maneuver_render: ready, waiting for commands on :19800
+```
+
+`status 0` there is normal and not an error: this driver leaves a binary shader's compile
+status at zero even when it has accepted it.
 
 **No maneuver appears at all.** In order of likelihood:
 
@@ -135,6 +151,19 @@ cat /mnt/app/rgd_hook.log
    `mm-ipod` starts, which is when the phone is attached. Unplug and plug back in.
 4. **The off switch is on.** `ls /mnt/app/rgd_disable` — if that file exists, delete it
    and reboot.
+
+**The street and the distance appear, but the tile stays empty.** That is the two halves
+disagreeing: the Java half is working and the renderer is not. Look at
+`/mnt/app/rgd_render.log`:
+
+- `GL_SHADER_COMPILER=0` followed by a shader error means the compiled shaders were not
+  found and the renderer tried to compile the sources instead, which cannot work on this
+  firmware. Check `ls /mnt/app/eso/hmi/lib/shaders/` — four `.bin` files should be there.
+- `blob ... rejected (gl=0x...)` means a shader file is there but the driver would not
+  take it. Mixing a renderer and shaders from different releases does this; reinstall
+  both from one download.
+- An empty or missing log means the supervisor never ran. It is started by the shim, so
+  check point 2 above, then `ls -l /mnt/app/eso/hmi/lib/rgd_render_sup.sh`.
 
 **The maneuver tile shows a maneuver that is out of date.** Standing still, Google Maps
 stops publishing altogether, and the patch deliberately holds the last maneuver rather

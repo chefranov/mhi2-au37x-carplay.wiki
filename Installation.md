@@ -94,10 +94,13 @@ Lay the card out like this:
 /mod/carplay/bin/libcarplay_hook.so
 /mod/carplay/bin/rgd_hook.jar          <- route guidance
 /mod/carplay/bin/librgd_hook.so        <- route guidance
-/mod/carplay/bin/rgd_frames/           <- route guidance, ~3600 files
+/mod/carplay/bin/maneuver_render       <- route guidance, the renderer
+/mod/carplay/bin/flag_atlas.rgba       <- route guidance
+/mod/carplay/bin/rgd_blank.png         <- route guidance
+/mod/carplay/bin/shaders/              <- route guidance, four compiled shaders
 ```
 
-To install without route guidance, leave the three `rgd` entries off the card **and**
+To install without route guidance, leave the route-guidance entries off the card **and**
 put an empty file at `/mod/carplay/NO_RGI` — the marker is what tells the installer the
 omission was deliberate.
 
@@ -108,9 +111,6 @@ Then reboot the unit.
 
 To uninstall this way, create an empty file `/mod/carplay/UNINSTALL` on the card and run
 the custom script again.
-
-Copying the frames takes a few minutes on both routes; there are about 3600 of them and
-the unit has no archive tool to unpack a single file with.
 
 > Give the writes a moment before rebooting — the installer calls `sync` and waits, but a
 > forced reboot immediately afterwards can still leave a file truncated, and you will be
@@ -165,8 +165,8 @@ install — no hook, no config edit.
 ### Route guidance, by hand
 
 Route guidance is independent of the config edit above: it does not touch
-`smartphone_integrator.json` at all. It needs its two files, the frames, and a shim in
-front of `mm-ipod`.
+`smartphone_integrator.json` at all. It needs its jar and hook, the renderer with its
+atlas and compiled shaders, a supervisor script, and a shim in front of `mm-ipod`.
 
 ```sh
 # 1. the jar and the hook
@@ -174,10 +174,13 @@ cp bin/rgd_hook.jar   /mnt/app/eso/hmi/lsd/jars/
 cp bin/librgd_hook.so /mnt/app/eso/hmi/lib/
 chmod 755 /mnt/app/eso/hmi/lsd/jars/rgd_hook.jar /mnt/app/eso/hmi/lib/librgd_hook.so
 
-# 2. the maneuver frames
-mkdir -p /mnt/app/eso/hmi/lib/rgd_frames/small /mnt/app/eso/hmi/lib/rgd_frames/large
-cp bin/rgd_frames/small/* /mnt/app/eso/hmi/lib/rgd_frames/small/
-cp bin/rgd_frames/large/* /mnt/app/eso/hmi/lib/rgd_frames/large/
+# 2. the renderer, its texture atlas, the transparent placeholder bitmap and
+#    the four compiled shaders
+cp bin/maneuver_render /mnt/app/eso/hmi/lib/maneuver_render
+chmod 755 /mnt/app/eso/hmi/lib/maneuver_render
+cp bin/flag_atlas.rgba bin/rgd_blank.png /mnt/app/eso/hmi/lib/
+mkdir -p /mnt/app/eso/hmi/lib/shaders
+cp bin/shaders/*.bin /mnt/app/eso/hmi/lib/shaders/
 
 # 3. keep the real mm-ipod, under its own name
 mkdir -p /mnt/app/armle/usr/sbin/rgd_real
@@ -185,13 +188,45 @@ cp -p /mnt/app/armle/usr/sbin/mm-ipod /mnt/app/armle/usr/sbin/rgd_real/mm-ipod
 cp -p /mnt/app/armle/usr/sbin/mm-ipod /mnt/app/armle/usr/sbin/mm-ipod.orig
 ```
 
-Then write the shim with `vi /mnt/app/armle/usr/sbin/mm-ipod`, replacing the binary with
-exactly this:
+Then write the supervisor with `vi /mnt/app/eso/hmi/lib/rgd_render_sup.sh`. It keeps
+exactly one renderer alive and exits when the off switch appears. The log falls back to
+RAM because `/mnt/app` comes back read-only after every boot, long before anything
+remounts it:
+
+```sh
+#!/bin/sh
+BIN=/mnt/app/eso/hmi/lib/maneuver_render
+LOG=/mnt/app/rgd_render.log
+LOCK=/dev/shmem/rgd_render_sup.pid
+LD_LIBRARY_PATH=/mnt/app/eso/hmi/lib:/eso/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH
+cd /mnt/app/eso/hmi/lib 2>/dev/null
+[ -f /mnt/app/rgd_disable ] && exit 0
+if [ -f "$LOCK" ]; then
+    read old < "$LOCK"
+    if [ -n "$old" ] && kill -0 "$old" 2>/dev/null; then exit 0; fi
+fi
+echo $$ > "$LOCK"
+if ! ( : > "$LOG" ) 2>/dev/null; then
+    LOG=/dev/shmem/rgd_render.log
+    ( : > "$LOG" ) 2>/dev/null || LOG=/dev/null
+fi
+while [ ! -f /mnt/app/rgd_disable ]; do
+    "$BIN" >> "$LOG" 2>&1
+    sleep 2
+done
+rm -f "$LOCK"
+```
+
+`chmod 755 /mnt/app/eso/hmi/lib/rgd_render_sup.sh`, then write the shim with
+`vi /mnt/app/armle/usr/sbin/mm-ipod`, replacing the binary with exactly this:
 
 ```sh
 #!/bin/sh
 [ -f /mnt/app/rgd_disable ] || LD_PRELOAD=/mnt/app/eso/hmi/lib/librgd_hook.so
 export LD_PRELOAD
+[ -f /mnt/app/rgd_disable ] || [ ! -x /mnt/app/eso/hmi/lib/rgd_render_sup.sh ] || \
+    /mnt/app/eso/hmi/lib/rgd_render_sup.sh &
 exec /mnt/app/armle/usr/sbin/rgd_real/mm-ipod "$@"
 ```
 
@@ -222,7 +257,12 @@ or the `NO_RGI` marker on the card.
 |---|---|---|
 | `/mnt/app/eso/hmi/lsd/jars/rgd_hook.jar` | new file (route guidance) | — (delete to undo) |
 | `/mnt/app/eso/hmi/lib/librgd_hook.so` | new file (route guidance) | — (delete to undo) |
-| `/mnt/app/eso/hmi/lib/rgd_frames/` | new directory, ~3600 PNGs, ~35 MB | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/maneuver_render` | new file, the renderer | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/rgd_render_sup.sh` | new file, keeps one renderer alive | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/flag_atlas.rgba` | new file, texture atlas | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/rgd_blank.png` | new file, transparent placeholder | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/shaders/` | new directory, four compiled shaders | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/rgd_frames/` | **deleted** if an earlier release left it, ~90 MB freed | — (gone for good; reinstall an old release to get it back) |
 | `/mnt/app/armle/usr/sbin/mm-ipod` | replaced by a shim that preloads the hook | `mm-ipod.orig`, plus the real binary at `rgd_real/mm-ipod` |
 | `/mnt/app/eso/hmi/lsd/jars/coverart_hook.jar` | new file | — (delete to undo) |
 | `/mnt/app/eso/hmi/lsd/jars/dpad_hook.jar` | new file | — (delete to undo) |

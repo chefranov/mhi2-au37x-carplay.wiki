@@ -57,8 +57,15 @@ Route guidance needs no cluster coding, but it does have requirements of its own
   `/mnt/app/armle/usr/sbin/mm-ipod`. The installer puts a small shim in front of it and
   keeps the original beside it as `mm-ipod.orig`. Units without that binary are not
   supported by this half of the patch set.
-- **About 35 MB free on `/mnt/app`** for the maneuver frames. The installer checks with
-  `df` and refuses rather than filling the partition.
+- **About 1.5 MB free on `/mnt/app`** for the renderer, its texture atlas and its
+  compiled shaders. Releases before 2026-10-01 needed about 90 MB for a catalogue of
+  pre-drawn pictures; the renderer replaced it, and the installer deletes that catalogue
+  when it finds one.
+- **No GL shader compiler is required**, which is just as well: this firmware ships
+  none. The renderer's shaders are shipped already compiled, in the driver's own binary
+  format, and it loads them through `glShaderBinary`. The consequence for you is only
+  that the renderer and the files in `bin/shaders/` belong together — mixing versions
+  leaves the cluster tile empty.
 - **A cluster with the maneuver tile** — the Virtual Cockpit's own turn-by-turn tile,
   the one the built-in navigation uses. That is what the patch draws into.
 
@@ -80,3 +87,9 @@ window of the next two maneuvers rather than a full list, its distances come in 
 (500, 300, 200 m, then tens close in), and while the car is standing still it may stop
 publishing altogether. The patch is built around that: the last maneuver stays on screen
 rather than blanking when the phone goes quiet.
+
+**Lane guidance** rides along with the maneuver when the phone publishes it, as a strip
+of arrows across the bottom of the tile: the lanes you may take highlighted, the rest
+dimmed, up to eight with an overflow marker past that. Both apps publish it on motorway
+junctions. It has been exercised against recorded and synthetic route data rather than
+confirmed on a live route, so treat it as the newest part of this.
