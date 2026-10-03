@@ -189,14 +189,15 @@ cp -p /mnt/app/armle/usr/sbin/mm-ipod /mnt/app/armle/usr/sbin/mm-ipod.orig
 ```
 
 Then write the supervisor with `vi /mnt/app/eso/hmi/lib/rgd_render_sup.sh`. It keeps
-exactly one renderer alive and exits when the off switch appears. The log falls back to
-RAM because `/mnt/app` comes back read-only after every boot, long before anything
-remounts it:
+exactly one renderer alive and exits when the off switch appears. The log goes to RAM
+unless the persist marker is there, and falls back to RAM anyway because `/mnt/app` comes
+back read-only after every boot, long before anything remounts it:
 
 ```sh
 #!/bin/sh
 BIN=/mnt/app/eso/hmi/lib/maneuver_render
 LOG=/mnt/app/rgd_render.log
+[ -f /mnt/app/carplay_log_persist ] || LOG=/dev/shmem/rgd_render.log
 LOCK=/dev/shmem/rgd_render_sup.pid
 LD_LIBRARY_PATH=/mnt/app/eso/hmi/lib:/eso/lib:$LD_LIBRARY_PATH
 export LD_LIBRARY_PATH

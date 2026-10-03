@@ -117,14 +117,24 @@ and on the Java side `State reset (prevCrc=...)`.
 
 ## Route guidance
 
-Two logs, both always on and needing no marker. The first is capped at 512 KB and
-written in place, so it cannot grow without bound; the second is truncated each time the
-renderer's supervisor starts:
+Two logs, both always on and needing no marker:
 
 ```sh
-cat /mnt/app/rgd_hook.log      # the native hook: what the phone published
-cat /mnt/app/rgd_render.log    # the renderer: what it drew
+cat /dev/shmem/rgd_hook.log      # the native hook: what the phone published
+cat /dev/shmem/rgd_render.log    # the renderer: what it drew
 ```
+
+They live in RAM, so they are lost when the ignition goes off. That is deliberate: the
+renderer writes a line or two per second, and `/mnt/app` is the unit's flash. Read them
+with the car still on, or move them to flash for a drive you want to study afterwards:
+
+```sh
+touch /mnt/app/carplay_log_persist   # then reboot: /mnt/app/rgd_hook.log, rgd_render.log
+rm /mnt/app/carplay_log_persist      # back to RAM
+```
+
+On flash the hook's log is capped at 512 KB and written in place, so it cannot grow
+without bound; the renderer's is truncated each time its supervisor starts.
 
 A healthy renderer start looks like this — four shaders, loaded from their compiled
 blobs, then the engine waiting for something to draw:
@@ -154,7 +164,7 @@ status at zero even when it has accepted it.
 
 **The street and the distance appear, but the tile stays empty.** That is the two halves
 disagreeing: the Java half is working and the renderer is not. Look at
-`/mnt/app/rgd_render.log`:
+`/dev/shmem/rgd_render.log`:
 
 - `GL_SHADER_COMPILER=0` followed by a shader error means the compiled shaders were not
   found and the renderer tried to compile the sources instead, which cannot work on this
