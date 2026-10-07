@@ -93,3 +93,30 @@ of arrows across the bottom of the tile: the lanes you may take highlighted, the
 dimmed, up to eight with an overflow marker past that. Both apps publish it on motorway
 junctions. It has been exercised against recorded and synthetic route data rather than
 confirmed on a live route, so treat it as the newest part of this.
+
+## CarPlay map in the cluster
+
+The phone's own navigation map in the Virtual Cockpit, in place of the stock one. It
+rides on route guidance — the same jar declares its cluster context and the same
+supervisor starts its renderer — so everything above applies, plus:
+
+- **An iPhone by cable.** The phone sends the cluster its map only when the head unit
+  offers it a second screen, and wireless CarPlay adapters do not pass that offer on.
+  Behind an adapter the cluster simply keeps its stock map; route guidance still works.
+- **The head unit's hardware video decoder**, `libnvss_video.so`, the one stock CarPlay
+  uses for the main screen. Check before installing:
+
+  ```sh
+  ls /mnt/app/armle/lib/libnvss_video.so
+  ```
+
+  Without it the map does not come up and the cluster stays stock; nothing else is
+  affected.
+- **The Virtual Cockpit at 1440×540.** The map is sized for it, with the cluster's
+  large, Sport and Classic views each given the area the phone should keep its car and
+  its card in.
+
+Which apps: whichever the phone shows — Apple Maps, Google Maps and Waze all draw their
+map there. The map style is the phone's choice: switching the phone's map to satellite
+does not carry over to the cluster, and there is no way to ask for it.
+

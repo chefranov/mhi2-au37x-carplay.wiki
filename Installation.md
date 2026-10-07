@@ -46,9 +46,14 @@ scripts at all.
 After any download, check the payload arrived intact — these are exact sizes:
 
 ```
-bin/libcarplay_hook.so   124703
-bin/coverart_hook.jar     27848
-bin/dpad_hook.jar         11108
+bin/libcarplay_hook.so    93196
+bin/coverart_hook.jar     29841
+bin/dpad_hook.jar         12405
+bin/rgd_hook.jar         169377
+bin/librgd_hook.so       163448
+bin/maneuver_render      109840
+bin/altscreen_render      56128
+bin/altscreen_sup.sh       1370
 ```
 
 Or skip the scripts entirely: see [Manual install](#manual-install--no-scripts).
@@ -98,11 +103,15 @@ Lay the card out like this:
 /mod/carplay/bin/flag_atlas.rgba       <- route guidance
 /mod/carplay/bin/rgd_blank.png         <- route guidance
 /mod/carplay/bin/shaders/              <- route guidance, four compiled shaders
+/mod/carplay/bin/altscreen_render      <- cluster map, the renderer
+/mod/carplay/bin/altscreen_sup.sh      <- cluster map
+/mod/carplay/bin/altscreen_shaders/    <- cluster map, three compiled shaders
 ```
 
-To install without route guidance, leave the route-guidance entries off the card **and**
-put an empty file at `/mod/carplay/NO_RGI` — the marker is what tells the installer the
-omission was deliberate.
+To install without route guidance (and so without the cluster map, which rides on it),
+leave those entries off the card **and** put an empty file at `/mod/carplay/NO_RGI` — the
+marker is what tells the installer the omission was deliberate. For everything but the
+cluster map, an empty `/mod/carplay/NO_ALTSCREEN`. The files combine.
 
 Insert the card and run `Advanced Settings → Run Custom Script`. It locates the payload,
 installs, and prints what it did.
@@ -189,15 +198,13 @@ cp -p /mnt/app/armle/usr/sbin/mm-ipod /mnt/app/armle/usr/sbin/mm-ipod.orig
 ```
 
 Then write the supervisor with `vi /mnt/app/eso/hmi/lib/rgd_render_sup.sh`. It keeps
-exactly one renderer alive and exits when the off switch appears. The log goes to RAM
-unless the persist marker is there, and falls back to RAM anyway because `/mnt/app` comes
-back read-only after every boot, long before anything remounts it:
+exactly one renderer alive, starts the cluster map's own supervisor when that is
+installed, and exits when the off switch appears:
 
 ```sh
 #!/bin/sh
 BIN=/mnt/app/eso/hmi/lib/maneuver_render
-LOG=/mnt/app/rgd_render.log
-[ -f /mnt/app/carplay_log_persist ] || LOG=/dev/shmem/rgd_render.log
+LOG=/dev/null
 LOCK=/dev/shmem/rgd_render_sup.pid
 LD_LIBRARY_PATH=/mnt/app/eso/hmi/lib:/eso/lib:$LD_LIBRARY_PATH
 export LD_LIBRARY_PATH
@@ -208,10 +215,7 @@ if [ -f "$LOCK" ]; then
     if [ -n "$old" ] && kill -0 "$old" 2>/dev/null; then exit 0; fi
 fi
 echo $$ > "$LOCK"
-if ! ( : > "$LOG" ) 2>/dev/null; then
-    LOG=/dev/shmem/rgd_render.log
-    ( : > "$LOG" ) 2>/dev/null || LOG=/dev/null
-fi
+[ -x /mnt/app/eso/hmi/lib/altscreen_sup.sh ] && /mnt/app/eso/hmi/lib/altscreen_sup.sh &
 while [ ! -f /mnt/app/rgd_disable ]; do
     "$BIN" >> "$LOG" 2>&1
     sleep 2
@@ -237,6 +241,20 @@ The real binary has to keep the name `mm-ipod` inside `rgd_real/`: the hook only
 itself when `argv[0]`'s basename is that, so a renamed copy loads the library and then
 does nothing.
 
+### CarPlay map in the cluster, by hand
+
+On top of route guidance and the config edit above (it lives in the same hook):
+
+```sh
+cp bin/altscreen_render bin/altscreen_sup.sh /mnt/app/eso/hmi/lib/
+chmod 755 /mnt/app/eso/hmi/lib/altscreen_render /mnt/app/eso/hmi/lib/altscreen_sup.sh
+mkdir -p /mnt/app/eso/hmi/lib/altscreen_shaders
+cp bin/altscreen_shaders/*.bin /mnt/app/eso/hmi/lib/altscreen_shaders/
+touch /mnt/app/altscreen_inject
+```
+
+`sync` and reboot.
+
 ## Turning route guidance off without uninstalling
 
 ```sh
@@ -252,6 +270,13 @@ affected.
 Installing without it in the first place: `RGI=0 sh install.sh` on the network route,
 or the `NO_RGI` marker on the card.
 
+## The CarPlay map in the cluster: on and off
+
+A **long press of the left steering-wheel roller** swaps the cluster between the
+CarPlay map and the stock one; the choice survives the ignition. To take the map out
+altogether, run the installer again with `ALTSCREEN=0` (or the `NO_ALTSCREEN` file on
+the card): it removes the map's files and leaves everything else.
+
 ## What the installer changes
 
 | Path | Change | Backup |
@@ -263,6 +288,10 @@ or the `NO_RGI` marker on the card.
 | `/mnt/app/eso/hmi/lib/flag_atlas.rgba` | new file, texture atlas | — (delete to undo) |
 | `/mnt/app/eso/hmi/lib/rgd_blank.png` | new file, transparent placeholder | — (delete to undo) |
 | `/mnt/app/eso/hmi/lib/shaders/` | new directory, four compiled shaders | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/altscreen_render` | new file, the cluster map's renderer | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/altscreen_sup.sh` | new file, keeps it running | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/altscreen_shaders/` | new directory, three compiled shaders | — (delete to undo) |
+| `/mnt/app/altscreen_inject` | new empty file, switches the cluster map on | — (delete to undo) |
 | `/mnt/app/eso/hmi/lib/rgd_frames/` | **deleted** if an earlier release left it, ~90 MB freed | — (gone for good; reinstall an old release to get it back) |
 | `/mnt/app/armle/usr/sbin/mm-ipod` | replaced by a shim that preloads the hook | `mm-ipod.orig`, plus the real binary at `rgd_real/mm-ipod` |
 | `/mnt/app/eso/hmi/lsd/jars/coverart_hook.jar` | new file | — (delete to undo) |
@@ -292,7 +321,9 @@ The jars need no loader change — `lsd.sh` already scans
 
 Just run `install.sh` again — there is no need to uninstall first. It overwrites the
 files, keeps the `.orig` backup it already made, and leaves the config alone once our
-`LD_PRELOAD` entry is there. The hook is put in place with `rename`, so an upgrade does
+`LD_PRELOAD` entry is there. A part you leave out this time (`RGI=0`, `ALTSCREEN=0`)
+that an earlier install put there is taken off, so no old version keeps running beside
+the new one. The hook is put in place with `rename`, so an upgrade does
 not disturb a `dio_manager` that happens to be running; the new one takes effect at the
 next start.
 
