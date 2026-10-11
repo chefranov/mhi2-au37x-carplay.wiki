@@ -24,9 +24,15 @@ executable.** Also `: unknown option` and `install.sh[21]: set:`. The scripts ha
 Windows line endings: download the repository fresh, or see
 [the vi recipe](Installation#before-you-copy-anything-windows-line-endings).
 
-**The M.I.B. custom script does nothing.** Most often the same line-ending problem.
-Otherwise check the card: the file M.I.B. runs is exactly `/mod/custom.sh`, and the
-payload must be at `/mod/carplay/` next to it, not inside it.
+**M.I.B. says "Nothing to do!".** That is M.I.B. V3.6 or later: its `Run individual
+script` runs `/mod/command.sh`, not `custom.sh`. Copy `command.sh` from this repository
+to `/mod/` next to `custom.sh`.
+
+**The M.I.B. script does nothing, or prints "it is all done!" with no install log.**
+Most often the same line-ending problem. Otherwise check the card: `/mod/custom.sh` and
+`/mod/command.sh` as copied from this repository (not hand-written — on the unit the card
+is `/net/mmx/fs/sda0`, so a `/mod/...` path inside a script points nowhere), and the
+payload at `/mod/carplay/` next to them, not inside them.
 
 **`mkdir: <name>: Function not implemented`.** You are under `/tmp`, which holds no
 directories on this unit. Use a path on `/mnt/app`.

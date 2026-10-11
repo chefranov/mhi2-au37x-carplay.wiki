@@ -12,12 +12,32 @@ Back to the [README](https://github.com/chefranov/mhi2-au37x-carplay#readme).
 | Car | Audi A3 8V Sportback e-tron (2017), Virtual Cockpit (`KI_FPK_AU37X`) |
 | iAP2 stack | HARMAN (`mm-ipod` + `libiap2client.so.1`), Media 1.0.61.9 |
 
+**Reported working by users** (not tested here):
+
+| Train | MU | Car | Where |
+|---|---|---|---|
+| `MHI2_ER_AU37x_P5089` | `MU1326` | Audi S3 8V | [#12](https://github.com/chefranov/mhi2-au37x-carplay/issues/12) |
+| `MHI2_US_AU37x_K5512` | `MU1484` | US model | [#5](https://github.com/chefranov/mhi2-au37x-carplay/issues/5) |
+| `MHI2_CN_AU37x_P0916` | | Audi S3 8V sedan MY18 | [#7](https://github.com/chefranov/mhi2-au37x-carplay/issues/7) |
+| `MHI2_CN_AU37x_P0817` | | Audi S3 8V | [#13](https://github.com/chefranov/mhi2-au37x-carplay/issues/13) |
+
+`MHI2_ER_AU276_P5088` / `MU1325` (Audi Q2 81A) was compared against its firmware package:
+the iAP2 driver, `mm-ipod`, `libairplay.so`, `libnvss_video.so` and every stock class
+replaced here are byte-identical to P5089. Not yet confirmed in a car.
+
+**Another HMI mod on the unit.** Remove it before installing this one. Other CarPlay
+or cluster mods replace the same stock classes; whichever jar the HMI loads first wins,
+and a mix of two versions of one class can keep the HMI from starting — a black main
+screen, with the M.I.B. menu gone with it. Check `/mnt/app/eso/hmi/lsd/jars/` and the
+end of `/mnt/app/eso/hmi/lsd/lsd.sh` for anything you did not put there.
+
 Other `MHI2_ER_AU37x_*` builds are **expected** to work but are **not verified**, and the
 failure mode is worth understanding before you try:
 
-- The jars do not add code alongside the stock HMI, they **replace three stock classes
-  outright** (`AppConnectorTerminalMode`, `TerminalModeBapCombi$EventListener`,
-  `CarplayDSILifecycleController$TerminalModeDSIKeyEventsController`). Each carries a copy
+- The jars do not add code alongside the stock HMI, they **replace stock classes
+  outright**: `AppConnectorTerminalMode`, `TerminalModeBapCombi$EventListener`,
+  `CarplayDSILifecycleController$TerminalModeDSIKeyEventsController`, and for route
+  guidance `DisplayManagerMIB2High`, `ClusterService` and `DSIKeyPanelDispatcher`. Each carries a copy
   of that class from the build above. If your build's version differs, the replacement can
   fail when the class loads — and since one of them is constructed during HMI audio-module
   init, that can mean the HMI does not come up, not just a dead feature.

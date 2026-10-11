@@ -92,6 +92,7 @@ Lay the card out like this:
 
 ```
 /mod/custom.sh            <- copy of custom.sh from this repository
+/mod/command.sh           <- copy of command.sh (M.I.B. V3.6 and later run this one)
 /mod/carplay/install.sh
 /mod/carplay/uninstall.sh
 /mod/carplay/bin/coverart_hook.jar
@@ -113,13 +114,18 @@ leave those entries off the card **and** put an empty file at `/mod/carplay/NO_R
 marker is what tells the installer the omission was deliberate. For everything but the
 cluster map, an empty `/mod/carplay/NO_ALTSCREEN`. The files combine.
 
-Insert the card and run `Advanced Settings → Run Custom Script`. It locates the payload,
-installs, and prints what it did.
+Insert the card and run `Advanced Settings → Run Custom Script` — on M.I.B. V3.6 and
+later the item is `Advanced Settings → Run individual script`, which runs
+`/mod/command.sh`; that file only hands over to `custom.sh`. Either way it locates the
+payload, installs, and prints what it did. **"Nothing to do!" means `/mod/command.sh` is
+not on the card.** "it is all done!" alone, with no install log above it, means the
+script did not reach `custom.sh` — do not write your own `command.sh` with `/mod/...`
+paths: on the unit the card is `/net/mmx/fs/sda0`, not `/`.
 
 Then reboot the unit.
 
 To uninstall this way, create an empty file `/mod/carplay/UNINSTALL` on the card and run
-the custom script again.
+the same menu item again.
 
 > Give the writes a moment before rebooting — the installer calls `sync` and waits, but a
 > forced reboot immediately afterwards can still leave a file truncated, and you will be
