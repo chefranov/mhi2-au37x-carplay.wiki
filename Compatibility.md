@@ -20,8 +20,10 @@ Back to the [README](https://github.com/chefranov/mhi2-au37x-carplay#readme).
 | `MHI2_US_AU37x_K5512` | `MU1484` | US model | [#5](https://github.com/chefranov/mhi2-au37x-carplay/issues/5) |
 | `MHI2_CN_AU37x_P0916` | | Audi S3 8V sedan MY18 | [#7](https://github.com/chefranov/mhi2-au37x-carplay/issues/7) |
 | `MHI2_CN_AU37x_P0817` | | Audi S3 8V | [#13](https://github.com/chefranov/mhi2-au37x-carplay/issues/13) |
+| `MHI2_ER_AU276_P5088` | `MU1325` | Audi Q2 81A | |
 
-**The installer only accepts `MHI2_*_AU37x_*`.** It reads the train the way M.I.B. does
+**The installer only accepts `MHI2_*_AU37x_*` and `MHI2_*_AU276_*` (Audi Q2).** The Q2
+runs the same versions of the stock classes replaced here. The installer reads the train the way M.I.B. does
 (`CachedTrain.txt` on the RCC, otherwise the EEPROM) and on any other train it stops
 before changing anything. Other trains carry other versions of the stock classes
 replaced here: on `MHI2_US_AUG22_K3347` (Q7 4M) the D-pad and route guidance do not even
