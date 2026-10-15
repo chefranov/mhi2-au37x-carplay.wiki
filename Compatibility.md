@@ -41,9 +41,24 @@ writes anything and stops on:
   classpath);
 - mib2q-carplay-rgi and its forks (`carplay_hook.jar`, `/mnt/app/root/hooks/`);
 - a script in place of `mm-ipod` that is not this project's;
+- another mod's `LD_PRELOAD` inside `dio_manager`. v1.0.0 stops on this too, but only after it
+  has copied the jars; the next release checks before it writes anything;
 - jars in `/mnt/app/eso/hmi/lsd/jars/` that it does not recognise. If you know they are
   harmless, install with `IGNORE_CONFLICTS=1`, or put an empty `IGNORE_CONFLICTS` file in
   `mod/carplay/` on the card.
+
+The check is the same whichever parts you install. Turning off route guidance or the
+cluster map does not let this project sit next to another CarPlay mod, because every
+part, including the ones that are always installed, replaces a class the other mods
+replace too:
+
+| Part of this project | Stock classes also replaced by mib2q-carplay-rgi, yuedizhibo's CarPlay AltScreen, MMI-Mirror and MIBSI |
+|---|---|
+| Touchpad as D-pad (always installed) | `CarplayDSILifecycleController` |
+| Cover art (always installed) | `AppConnectorTerminalMode`, `TerminalModeBapCombi` |
+| Route guidance (`RGI`) | `ClusterService`, and in all but MMI-Mirror's RGI build also `DisplayManagerMIB2High` |
+
+MIBSI also replaces `dio_manager` itself, which is where the cover art hook loads.
 
 M.I.B.'s **NavActiveIgnore** jar is not a reason to stop, but it can't stay either: it
 makes every CarPlay app state read 0, so the HMI loses track of what CarPlay owns. The
