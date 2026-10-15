@@ -3,60 +3,33 @@
 Back to the [README](https://github.com/chefranov/mhi2-au37x-carplay#readme). Check [Compatibility](Compatibility) first, and
 read [Recovery](Troubleshooting#recovery) before you start.
 
-## Before you copy anything: Windows line endings
+## Get the release
 
-If you are on Windows, **download this repository fresh** (clone again, or Code →
-Download ZIP). Earlier copies were checked out with CRLF line endings and every script in
-them fails on the unit; `.gitattributes` now pins LF, but it only affects new downloads.
+Download the `…-sd.zip` of the latest release from
+[Releases](https://github.com/chefranov/mhi2-au37x-carplay/releases). It holds one folder,
+`mod`, laid out the way the card needs it:
 
-You have a CRLF copy if the unit answers like this:
+```
+mod/custom.sh
+mod/command.sh            <- M.I.B. V3.6 and later run this one
+mod/carplay/install.sh
+mod/carplay/uninstall.sh
+mod/carplay/VERSION
+mod/carplay/bin/...
+```
+
+The release also lists a `SHA256SUMS`, with the archive and every payload file, to check
+a download against.
+
+Use the release archive rather than a copy of the repository. The archive's scripts
+always have LF line endings. A repository copy checked out on Windows with CRLF breaks
+every script on the unit:
 
 ```
 : cannot execute - No such file or directory
 : unknown option
 install.sh[21]: set:
 ```
-
-Repairing it **on the unit** is harder than it sounds, because the unit is missing most of
-the tools you would reach for. This is the complete inventory:
-
-```
-/bin      cat chgrp chkqnx6fs chmod chown cp dd df dinit echo fdisk flashctl getconf
-          head hogs if_up ksh link ln login ls mkdir mkqnx6fs mount mv on pidin rm
-          setconf sh slay sleep sloginfo swaitfor sync sysctl tail touch umount uname
-          usb use vi waitfor waitforpoll
-/usr/bin  cut fsmounter grep sort tee
-```
-
-No `sed`, no `awk`, no `tr`, no `printf`. What does work is `vi`:
-
-```sh
-vi install.sh
-```
-
-Type `:%s/` then **Ctrl-V Ctrl-M** (this inserts a literal carriage return, shown as `^M`)
-then `//g` and Enter, so the command line reads `:%s/^M//g`. Then `:wq`. Repeat for
-`uninstall.sh`. If vi reports *No match*, the file was already fine and the problem is
-elsewhere.
-
-Honestly though: fixing the line endings on your own machine before copying is less work
-than any of this, and the [manual install](#manual-install--no-scripts) below needs no
-scripts at all.
-
-After any download, check the payload arrived intact — these are exact sizes:
-
-```
-bin/libcarplay_hook.so    93196
-bin/coverart_hook.jar     29841
-bin/dpad_hook.jar         12405
-bin/rgd_hook.jar         169377
-bin/librgd_hook.so       163448
-bin/maneuver_render      109840
-bin/altscreen_render      56128
-bin/altscreen_sup.sh       1370
-```
-
-Or skip the scripts entirely: see [Manual install](#manual-install--no-scripts).
 
 ## Install A — network cable
 
@@ -69,9 +42,9 @@ Prerequisites, both from the M.I.B. menu:
 Plug the USB-Ethernet adapter in; the unit comes up on **`172.16.250.248`**.
 
 ```sh
-# from your machine, in this repository
+# from your machine, in the folder that contains the unpacked mod/
 ssh root@172.16.250.248 'mount -uw /mnt/app; mkdir -p /mnt/app/root/carplay'
-scp -O -r bin install.sh uninstall.sh root@172.16.250.248:/mnt/app/root/carplay/
+scp -O -r mod/carplay/* root@172.16.250.248:/mnt/app/root/carplay/
 ssh root@172.16.250.248 'sh /mnt/app/root/carplay/install.sh'
 ```
 
@@ -88,30 +61,13 @@ Then reboot the unit.
 
 ## Install B — M.I.B. SD card
 
-Lay the card out like this:
-
-```
-/mod/custom.sh            <- copy of custom.sh from this repository
-/mod/command.sh           <- copy of command.sh (M.I.B. V3.6 and later run this one)
-/mod/carplay/install.sh
-/mod/carplay/uninstall.sh
-/mod/carplay/bin/coverart_hook.jar
-/mod/carplay/bin/dpad_hook.jar
-/mod/carplay/bin/libcarplay_hook.so
-/mod/carplay/bin/rgd_hook.jar          <- route guidance
-/mod/carplay/bin/librgd_hook.so        <- route guidance
-/mod/carplay/bin/maneuver_render       <- route guidance, the renderer
-/mod/carplay/bin/flag_atlas.rgba       <- route guidance
-/mod/carplay/bin/rgd_blank.png         <- route guidance
-/mod/carplay/bin/shaders/              <- route guidance, four compiled shaders
-/mod/carplay/bin/altscreen_render      <- cluster map, the renderer
-/mod/carplay/bin/altscreen_sup.sh      <- cluster map
-/mod/carplay/bin/altscreen_shaders/    <- cluster map, three compiled shaders
-```
+Copy the `mod` folder from the release archive to the root of an empty FAT32 card, and
+eject the card safely. A card pulled without ejecting can mount read-only. On a Mac,
+don't drop it over an existing `mod` folder: Finder replaces the folder, it doesn't merge
+them.
 
 To install without route guidance (and so without the cluster map, which rides on it),
-leave those entries off the card **and** put an empty file at `/mod/carplay/NO_RGI` — the
-marker is what tells the installer the omission was deliberate. For everything but the
+put an empty file at `mod/carplay/NO_RGI`. For everything but the
 cluster map, an empty `/mod/carplay/NO_ALTSCREEN`. The files combine.
 
 Insert the card and run `Advanced Settings → Run Custom Script` — on M.I.B. V3.6 and
@@ -122,7 +78,8 @@ not on the card.** "it is all done!" alone, with no install log above it, means 
 script did not reach `custom.sh` — do not write your own `command.sh` with `/mod/...`
 paths: on the unit the card is `/net/mmx/fs/sda0`, not `/`.
 
-Then reboot the unit.
+Then reboot the unit: hold the MMI's button combination until the screen goes dark (on
+the A3/S3 8V, NAV/MAP + RADIO + the big rotary knob).
 
 To uninstall this way, create an empty file `/mod/carplay/UNINSTALL` on the card and run
 the same menu item again.
@@ -304,6 +261,7 @@ the card): it removes the map's files and leaves everything else.
 | `/mnt/app/eso/hmi/lsd/jars/dpad_hook.jar` | new file | — (delete to undo) |
 | `/mnt/app/eso/hmi/lib/libcarplay_hook.so` | new file | — (delete to undo) |
 | `/mnt/system/etc/eso/production/smartphone_integrator.json` | one `LD_PRELOAD` entry added to the `carplay` child's `envs` | `…json.orig`, written once |
+| `/mnt/app/eso/hmi/lsd/jars/NavActiveIgnore.jar` | renamed to `….carplay-off` if M.I.B. put it there | renamed back by uninstall |
 
 `mm-ipod` is the one stock binary that is replaced, and it lives on `/mnt/app`, not on
 the flash partition; the installer keeps two copies of the original before touching it.

@@ -18,6 +18,7 @@ Back to the [README](https://github.com/chefranov/mhi2-au37x-carplay#readme).
 |---|---|---|---|
 | `MHI2_ER_AU37x_P5089` | `MU1326` | Audi S3 8V | [#12](https://github.com/chefranov/mhi2-au37x-carplay/issues/12) |
 | `MHI2_US_AU37x_K5512` | `MU1484` | US model | [#5](https://github.com/chefranov/mhi2-au37x-carplay/issues/5) |
+| `MHI2_US_AU37x_P5107` | `MU1363` | Audi S3 8V (2017) | [#21](https://github.com/chefranov/mhi2-au37x-carplay/issues/21) |
 | `MHI2_CN_AU37x_P0916` | | Audi S3 8V sedan MY18 | [#7](https://github.com/chefranov/mhi2-au37x-carplay/issues/7) |
 | `MHI2_CN_AU37x_P0817` | | Audi S3 8V | [#13](https://github.com/chefranov/mhi2-au37x-carplay/issues/13) |
 | `MHI2_ER_AU276_P5088` | `MU1325` | Audi Q2 81A | |
@@ -33,8 +34,21 @@ If it cannot read the train at all, it stops too; open an issue with the log.
 **Another HMI mod on the unit.** Remove it before installing this one. Other CarPlay
 or cluster mods replace the same stock classes; whichever jar the HMI loads first wins,
 and a mix of two versions of one class can keep the HMI from starting — a black main
-screen, with the M.I.B. menu gone with it. Check `/mnt/app/eso/hmi/lsd/jars/` and the
-end of `/mnt/app/eso/hmi/lsd/lsd.sh` for anything you did not put there.
+screen, with the M.I.B. menu gone with it. Since v1.0.0 the installer looks before it
+writes anything and stops on:
+
+- MIBSI (its directories, its jars, or `lsd.sh` changed to put other code on the HMI
+  classpath);
+- mib2q-carplay-rgi and its forks (`carplay_hook.jar`, `/mnt/app/root/hooks/`);
+- a script in place of `mm-ipod` that is not this project's;
+- jars in `/mnt/app/eso/hmi/lsd/jars/` that it does not recognise. If you know they are
+  harmless, install with `IGNORE_CONFLICTS=1`, or put an empty `IGNORE_CONFLICTS` file in
+  `mod/carplay/` on the card.
+
+M.I.B.'s **NavActiveIgnore** jar is not a reason to stop, but it can't stay either: it
+makes every CarPlay app state read 0, so the HMI loses track of what CarPlay owns. The
+installer renames it to `NavActiveIgnore.jar.carplay-off`, and uninstalling renames it
+back. Turning NavActiveIgnore on again in M.I.B. brings the problem back.
 
 Other `MHI2_ER_AU37x_*` builds are **expected** to work but are **not verified**, and the
 failure mode is worth understanding before you try:
