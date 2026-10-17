@@ -68,7 +68,9 @@ them.
 
 To install without route guidance (and so without the cluster map, which rides on it),
 put an empty file at `mod/carplay/NO_RGI`. For everything but the
-cluster map, an empty `/mod/carplay/NO_ALTSCREEN`. The files combine.
+cluster map, an empty `/mod/carplay/NO_ALTSCREEN`. With a wireless adapter that does
+not ask for the cluster screen (the Carlinkit 2Air), an empty `/mod/carplay/WIRELESS_MAP`
+offers it the cluster map anyway — see below. The files combine.
 
 Insert the card and run `Advanced Settings → Run Custom Script` — on M.I.B. V3.6 and
 later the item is `Advanced Settings → Run individual script`, which runs
@@ -100,14 +102,16 @@ mount -uw /mnt/system
 # 1. the jars
 cp bin/dpad_hook.jar     /mnt/app/eso/hmi/lsd/jars/
 cp bin/coverart_hook.jar /mnt/app/eso/hmi/lsd/jars/
+cp bin/pdc_hook.jar      /mnt/app/eso/hmi/lsd/jars/
 
 # 2. the native hook
 mkdir -p /mnt/app/eso/hmi/lib
 cp bin/libcarplay_hook.so /mnt/app/eso/hmi/lib/
 
-# 3. make all three readable (a jar lsd cannot read is skipped silently)
+# 3. make them readable (a jar lsd cannot read is skipped silently)
 chmod 755 /mnt/app/eso/hmi/lsd/jars/dpad_hook.jar \
           /mnt/app/eso/hmi/lsd/jars/coverart_hook.jar \
+          /mnt/app/eso/hmi/lsd/jars/pdc_hook.jar \
           /mnt/app/eso/hmi/lib/libcarplay_hook.so
 
 # 4. back up the one config you are about to edit
@@ -240,6 +244,14 @@ CarPlay map and the stock one; the choice survives the ignition. To take the map
 altogether, run the installer again with `ALTSCREEN=0` (or the `NO_ALTSCREEN` file on
 the card): it removes the map's files and leaves everything else.
 
+**Wireless adapters.** The phone draws the cluster map only when the head unit offers it
+a second screen, and it is offered to whoever asks for it. A cable and most adapters
+ask; some, such as the Carlinkit 2Air (#25), do not, and then there is no map in the
+cluster. `WIRELESS_MAP=1 sh install.sh` (or an empty `WIRELESS_MAP` file on the card)
+offers it regardless. It is off by default: an adapter that cannot handle a second
+screen may take it for its main one and show a broken picture. If that happens, install
+again without it.
+
 ## What the installer changes
 
 | Path | Change | Backup |
@@ -259,6 +271,7 @@ the card): it removes the map's files and leaves everything else.
 | `/mnt/app/armle/usr/sbin/mm-ipod` | replaced by a shim that preloads the hook | `mm-ipod.orig`, plus the real binary at `rgd_real/mm-ipod` |
 | `/mnt/app/eso/hmi/lsd/jars/coverart_hook.jar` | new file | — (delete to undo) |
 | `/mnt/app/eso/hmi/lsd/jars/dpad_hook.jar` | new file | — (delete to undo) |
+| `/mnt/app/eso/hmi/lsd/jars/pdc_hook.jar` | new file (parking sensors beside CarPlay) | — (delete to undo) |
 | `/mnt/app/eso/hmi/lib/libcarplay_hook.so` | new file | — (delete to undo) |
 | `/mnt/system/etc/eso/production/smartphone_integrator.json` | one `LD_PRELOAD` entry added to the `carplay` child's `envs` | `…json.orig`, written once |
 | `/mnt/app/eso/hmi/lsd/jars/NavActiveIgnore.jar` | renamed to `….carplay-off` if M.I.B. put it there | renamed back by uninstall |
