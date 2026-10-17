@@ -52,7 +52,7 @@ Installers before 2026-08-31 could skip that edit; re-run the current one.
 
 **The cluster keeps its stock map.** In order of likelihood:
 
-1. **A wireless CarPlay adapter.** Most adapters do not ask for the cluster's screen;
+1. **A wireless CarPlay adapter.** Not every adapter asks for the cluster's screen;
    try the iPhone by cable. Which adapters work is in
    [Compatibility](Compatibility#carplay-map-in-the-cluster).
 2. **It is switched to the stock map.** A long press of the left steering-wheel roller
