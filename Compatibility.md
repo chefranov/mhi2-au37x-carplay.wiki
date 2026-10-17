@@ -19,6 +19,7 @@ Back to the [README](https://github.com/chefranov/mhi2-au37x-carplay#readme).
 | `MHI2_ER_AU37x_P5089` | `MU1326` | Audi S3 8V | [#12](https://github.com/chefranov/mhi2-au37x-carplay/issues/12) |
 | `MHI2_US_AU37x_K5512` | `MU1484` | US model | [#5](https://github.com/chefranov/mhi2-au37x-carplay/issues/5) |
 | `MHI2_US_AU37x_P5107` | `MU1363` | Audi S3 8V (2017) | [#21](https://github.com/chefranov/mhi2-au37x-carplay/issues/21) |
+| `MHI2_ER_AU37x_P5153` | `MU1326` | Audi A3 8V facelift (2019) | [#23](https://github.com/chefranov/mhi2-au37x-carplay/issues/23) |
 | `MHI2_CN_AU37x_P0916` | | Audi S3 8V sedan MY18 | [#7](https://github.com/chefranov/mhi2-au37x-carplay/issues/7) |
 | `MHI2_CN_AU37x_P0817` | | Audi S3 8V | [#13](https://github.com/chefranov/mhi2-au37x-carplay/issues/13) |
 | `MHI2_ER_AU276_P5088` | `MU1325` | Audi Q2 81A | |
@@ -154,9 +155,18 @@ The phone's own navigation map in the Virtual Cockpit, in place of the stock one
 rides on route guidance — the same jar declares its cluster context and the same
 supervisor starts its renderer — so everything above applies, plus:
 
-- **An iPhone by cable.** The phone sends the cluster its map only when the head unit
-  offers it a second screen, and wireless CarPlay adapters do not pass that offer on.
-  Behind an adapter the cluster simply keeps its stock map; route guidance still works.
+- **An iPhone by cable, or an adapter that asks for the second screen.** The phone
+  sends the cluster its map only when the head unit offers it a second screen, and the
+  head unit offers it only to a peer that asks. An iPhone by cable always asks; wireless
+  CarPlay adapters differ:
+
+  | Adapter | Cluster map | Where |
+  |---|---|---|
+  | CarlinKit Mini Ultra 3 | yes | [#21](https://github.com/chefranov/mhi2-au37x-carplay/issues/21) |
+  | Carlinkit CPC200-2Air (software 2025.12.29) | no: it does not ask, although it passes the offer on when made | [#25](https://github.com/chefranov/mhi2-au37x-carplay/issues/25) |
+
+  Behind an adapter that does not ask, the cluster keeps its stock map; route guidance
+  still works.
 - **The head unit's hardware video decoder**, `libnvss_video.so`, the one stock CarPlay
   uses for the main screen. Check before installing:
 
