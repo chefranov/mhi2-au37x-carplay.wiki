@@ -55,6 +55,11 @@ Installers before 2026-08-31 could skip that edit; re-run the current one.
 1. **A wireless CarPlay adapter.** Not every adapter asks for the cluster's screen;
    try the iPhone by cable. Which adapters work is in
    [Compatibility](Compatibility#carplay-map-in-the-cluster).
+   Some adapters bring the cluster map up only in a particular audio or connection
+   mode, set on the adapter's own web page: one did after switching its audio mode to 3
+   ([#32](https://github.com/chefranov/mhi2-au37x-carplay/issues/32)). Also try an
+   empty `WIRELESS_MAP` file next to `install.sh` (underscore, not hyphen) and install
+   again — see [Installation](Installation).
 2. **It is switched to the stock map.** A long press of the left steering-wheel roller
    swaps back; the choice is kept across ignition cycles.
 3. **The phone was plugged in before the reboot.** Unplug and plug back in.
