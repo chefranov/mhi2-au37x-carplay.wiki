@@ -24,6 +24,13 @@ executable.** Also `: unknown option` and `install.sh[21]: set:`. The scripts ha
 Windows line endings: download the repository fresh, or see
 [the vi recipe](Installation#before-you-copy-anything-windows-line-endings).
 
+**The unit stays on the Audi logo after installing with `PDC=1`.** The parking popup
+replaces stock HMI classes, and on firmware it was not checked against the HMI then does
+not start. Releases before v1.1.4 let `PDC=1` force it onto any firmware. Delete
+`mod/carplay/PDC` from the card and install again without `PDC=1`: the installer removes
+`pdc_hook.jar`. Over SSH, `rm /mnt/app/eso/hmi/lsd/jars/pdc_hook.jar` and a reboot do the
+same.
+
 **M.I.B. says "Nothing to do!".** That is M.I.B. V3.6 or later: its `Run individual
 script` runs `/mod/command.sh`, not `custom.sh`. Copy `command.sh` from this repository
 to `/mod/` next to `custom.sh`.

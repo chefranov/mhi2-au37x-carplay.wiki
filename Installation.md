@@ -70,9 +70,10 @@ To install without route guidance (and so without the cluster map, which rides o
 put an empty file at `mod/carplay/NO_RGI`. For everything but the
 cluster map, an empty `/mod/carplay/NO_ALTSCREEN`. With a wireless adapter that does
 not ask for the cluster screen (the Carlinkit 2Air), an empty `/mod/carplay/WIRELESS_MAP`
-offers it the cluster map anyway — see below. The parking popup beside CarPlay goes in
-by itself only on P5089 and Q2 P5088, the firmware it was checked against; an empty
-`/mod/carplay/PDC` installs it on other firmware too. The files combine.
+offers it the cluster map anyway — see below. The parking popup beside CarPlay is off
+by default; an empty `/mod/carplay/PDC` installs it, and only on P5089 and Q2 P5088, the
+firmware it was checked against. Other firmware carries other versions of the HMI
+classes it replaces, and there it keeps the unit on the start logo. The files combine.
 
 Insert the card and run `Advanced Settings → Run Custom Script` — on M.I.B. V3.6 and
 later the item is `Advanced Settings → Run individual script`, which runs
@@ -273,7 +274,7 @@ again without it.
 | `/mnt/app/armle/usr/sbin/mm-ipod` | replaced by a shim that preloads the hook | `mm-ipod.orig`, plus the real binary at `rgd_real/mm-ipod` |
 | `/mnt/app/eso/hmi/lsd/jars/coverart_hook.jar` | new file | — (delete to undo) |
 | `/mnt/app/eso/hmi/lsd/jars/dpad_hook.jar` | new file | — (delete to undo) |
-| `/mnt/app/eso/hmi/lsd/jars/pdc_hook.jar` | new file (parking sensors beside CarPlay), only on P5089 / Q2 P5088 unless `PDC=1` | — (delete to undo) |
+| `/mnt/app/eso/hmi/lsd/jars/pdc_hook.jar` | new file (parking sensors beside CarPlay), only with `PDC=1`, and only on P5089 / Q2 P5088 | — (delete to undo) |
 | `/mnt/app/eso/hmi/lib/libcarplay_hook.so` | new file | — (delete to undo) |
 | `/mnt/system/etc/eso/production/smartphone_integrator.json` | one `LD_PRELOAD` entry added to the `carplay` child's `envs` | `…json.orig`, written once |
 | `/mnt/app/eso/hmi/lsd/jars/NavActiveIgnore.jar` | renamed to `….carplay-off` if M.I.B. put it there | renamed back by uninstall |
