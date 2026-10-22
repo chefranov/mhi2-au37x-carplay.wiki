@@ -165,6 +165,9 @@ supervisor starts its renderer — so everything above applies, plus:
   | CarlinKit Mini Ultra 3 | yes | [#21](https://github.com/chefranov/mhi2-au37x-carplay/issues/21) |
   | Carlinkit CPC200-2Air (software 2025.12.29) | no: it does not ask, although it passes the offer on when made | [#25](https://github.com/chefranov/mhi2-au37x-carplay/issues/25) |
   | 2-in-1 Mini Wireless CarPlay ([Amazon B0G1MN6NXB](https://www.amazon.com/dp/B0G1MN6NXB)) | yes, after switching the adapter's audio mode to 3 in its own settings (`192.168.8.1`); before that CarPlay worked but the cluster map did not | [#32](https://github.com/chefranov/mhi2-au37x-carplay/issues/32) |
+  | Carlinkit 3 Ultra Mini | yes, with `WIRELESS_MAP`: comes up when navigation starts, Sport layout correct | [#38](https://github.com/chefranov/mhi2-au37x-carplay/issues/38) |
+  | Buddi U2AC / AutoKit (2025.12.29.1746) | partly, with `WIRELESS_MAP`: needed a long press of the left roller, Sport layout cropped, drops out | [#38](https://github.com/chefranov/mhi2-au37x-carplay/issues/38) |
+  | Junyong M2 | yes, after the adapter's own firmware update from its maker; before that no cluster map | [#13](https://github.com/chefranov/mhi2-au37x-carplay/issues/13) |
 
   Behind an adapter that does not ask, the cluster keeps its stock map; route guidance
   still works.
