@@ -73,7 +73,9 @@ not ask for the cluster screen (the Carlinkit 2Air), an empty `/mod/carplay/WIRE
 offers it the cluster map anyway — see below. The parking popup beside CarPlay is off
 by default; an empty `/mod/carplay/PDC` installs it, and only on P5089 and Q2 P5088, the
 firmware it was checked against. Other firmware carries other versions of the HMI
-classes it replaces, and there it keeps the unit on the start logo. The files combine.
+classes it replaces, and there it keeps the unit on the start logo. An empty
+`/mod/carplay/ETA_DEFAULT` starts the line under the maneuver on the arrival time
+instead of the next street. The files combine.
 
 Insert the card and run `Advanced Settings → Run Custom Script` — on M.I.B. V3.6 and
 later the item is `Advanced Settings → Run individual script`, which runs
