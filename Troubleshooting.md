@@ -124,6 +124,12 @@ first track change**, **the first cover of a session missing** — all fixed in 
 
 ## Recovery
 
+**If the unit loops or stays black and nothing answers** (no screen, no telnet, VCDS
+can't reach module 5F), pull the infotainment fuse (20 A) for a few minutes and put it
+back. A user recovered a looping unit that way when a 30-minute sleep and the
+three-button reset did not help
+([#67](https://github.com/chefranov/mhi2-au37x-carplay/issues/67)).
+
 If the HMI does not come up after a reboot, **telnet on port 23 still works** and does
 not depend on the HMI or on sshd. Get in and delete the jars. `/mnt/app` is read-only
 after every boot, so remount it first:
