@@ -125,12 +125,16 @@ first track change**, **the first cover of a session missing** — all fixed in 
 ## Recovery
 
 If the HMI does not come up after a reboot, **telnet on port 23 still works** and does
-not depend on the HMI or on sshd. Get in and delete the jars:
+not depend on the HMI or on sshd. Get in and delete the jars. `/mnt/app` is read-only
+after every boot, so remount it first:
 
 ```sh
-rm /mnt/app/eso/hmi/lsd/jars/coverart_hook.jar
-rm /mnt/app/eso/hmi/lsd/jars/dpad_hook.jar
-rm /mnt/app/eso/hmi/lsd/jars/rgd_hook.jar
+mount -uw /mnt/app
+rm -f /mnt/app/eso/hmi/lsd/jars/coverart_hook.jar
+rm -f /mnt/app/eso/hmi/lsd/jars/dpad_hook.jar
+rm -f /mnt/app/eso/hmi/lsd/jars/rgd_hook.jar
+rm -f /mnt/app/eso/hmi/lsd/jars/pdc_hook.jar
+sync
 ```
 
 then reboot. That alone returns the HMI to stock; the native parts are harmless without

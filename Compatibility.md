@@ -22,6 +22,7 @@ Back to the [README](https://github.com/chefranov/mhi2-au37x-carplay#readme).
 | `MHI2_ER_AU37x_P5153` | `MU1326` | Audi A3 8V facelift (2019) | [#23](https://github.com/chefranov/mhi2-au37x-carplay/issues/23) |
 | `MHI2_CN_AU37x_P0916` | | Audi S3 8V sedan MY18 | [#7](https://github.com/chefranov/mhi2-au37x-carplay/issues/7) |
 | `MHI2_CN_AU37x_P0817` | | Audi S3 8V | [#13](https://github.com/chefranov/mhi2-au37x-carplay/issues/13) |
+| `MHI2_ER_AU37x_P3620` | `MU0875` | Audi S3 8V (2017) | [#64](https://github.com/chefranov/mhi2-au37x-carplay/issues/64) |
 | `MHI2_ER_AU276_P5088` | `MU1325` | Audi Q2 81A | |
 
 **The installer only accepts `MHI2_*_AU37x_*` and `MHI2_*_AU276_*` (Audi Q2).** The Q2
