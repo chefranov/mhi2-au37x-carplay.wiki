@@ -25,10 +25,12 @@ Back to the [README](https://github.com/chefranov/mhi2-au37x-carplay#readme).
 | `MHI2_ER_AU37x_P3620` | `MU0875` | Audi S3 8V (2017) | [#64](https://github.com/chefranov/mhi2-au37x-carplay/issues/64) |
 | `MHI2_ER_AU276_P5088` | `MU1325` | Audi Q2 81A | [#66](https://github.com/chefranov/mhi2-au37x-carplay/issues/66) |
 
-**Not supported:** `MHI2_ER_AU37x_P3242` (`MU0679`). Its HMI is older than the classes
-replaced here: the D-pad and route guidance do not compile against it
+**Not supported:** European builds up to `MHI2_ER_AU37x_P3242` (`MU0679`). Their HMI is
+older than the classes replaced here: on P3242 the D-pad and route guidance do not compile
 ([#70](https://github.com/chefranov/mhi2-au37x-carplay/issues/70)), and installers newer
-than v1.1.10 refuse it. Update the firmware first.
+than v1.1.10 refuse every ER build up to it. P3620 works; builds between the two have not
+been checked. Build numbers are counted per region, so this does not apply to CN or US
+builds. Update the firmware first.
 
 **The installer only accepts `MHI2_*_AU37x_*` and `MHI2_*_AU276_*` (Audi Q2).** The Q2
 runs the same versions of the stock classes replaced here. The installer reads the train the way M.I.B. does
