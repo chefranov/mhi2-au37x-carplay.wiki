@@ -24,6 +24,7 @@ Back to the [README](https://github.com/chefranov/mhi2-au37x-carplay#readme).
 | `MHI2_CN_AU37x_P0817` | | Audi S3 8V | [#13](https://github.com/chefranov/mhi2-au37x-carplay/issues/13) |
 | `MHI2_ER_AU37x_P3620` | `MU0875` | Audi S3 8V (2017) | [#64](https://github.com/chefranov/mhi2-au37x-carplay/issues/64) |
 | `MHI2_ER_AU276_P5088` | `MU1325` | Audi Q2 81A | [#66](https://github.com/chefranov/mhi2-au37x-carplay/issues/66) |
+| `MHI2_ER_AU276_P4206` | `MU1171` | Audi Q2 | [#66](https://github.com/chefranov/mhi2-au37x-carplay/issues/66) |
 
 **Not supported:** European builds up to `MHI2_ER_AU37x_P3242` (`MU0679`). Their HMI is
 older than the classes replaced here: on P3242 the D-pad and route guidance do not compile
