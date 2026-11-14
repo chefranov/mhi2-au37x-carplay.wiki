@@ -61,10 +61,14 @@ Then reboot the unit.
 
 ## Install B — M.I.B. SD card
 
-Copy the `mod` folder from the release archive to the root of an empty FAT32 card, and
-eject the card safely. A card pulled without ejecting can mount read-only. On a Mac,
-don't drop it over an existing `mod` folder: Finder replaces the folder, it doesn't merge
-them.
+Install M.I.B. on the unit first, following its own instructions. After that M.I.B.
+lives on the unit, and its card is no longer needed.
+
+Copy the `mod` folder from the release archive to the root of a FAT32 card. That can be
+the card you installed M.I.B. from or a fresh one, in either slot, because the script
+finds its own location. Eject the card safely, since a card pulled without ejecting can
+mount read-only. On a Mac, don't drop the folder over an existing `mod` folder: Finder
+replaces the folder rather than merging the two.
 
 To install without route guidance (and so without the cluster map, which rides on it),
 put an empty file at `mod/carplay/NO_RGI`. For everything but the
