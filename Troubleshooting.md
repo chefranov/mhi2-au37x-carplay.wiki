@@ -79,6 +79,16 @@ Installers before 2026-08-31 could skip that edit; re-run the current one.
 cluster gets the phone's own instrument-cluster view, and the phone decides its style;
 there is no way to ask it for satellite.
 
+**The scale at the bottom of the cluster does not match the map.** The magnifier with a
+distance (e.g. "20 m") belongs to the car's own navigation, not to the CarPlay map, and
+does not follow the phone's zoom. It stays on screen on purpose: when it is hidden, the
+cluster no longer passes the zoom roller on and reports navigation as unavailable. The
+map itself — its zoom, and where the vehicle sits — is drawn by the navigation app on
+the phone; the patch passes the video and the size of the visible area the same way for
+every app. If one app zooms or centres wrongly while Apple Maps is right, look at that
+app's own settings for the car display (e.g. Amap during guidance,
+[#92](https://github.com/chefranov/mhi2-au37x-carplay/issues/92)).
+
 **Switching the cluster layout (Classic ↔ Sport) shows holes or the old plate in the
 maneuver tile for a second or two.** The cluster animates the change on its own clock;
 it settles by itself.
