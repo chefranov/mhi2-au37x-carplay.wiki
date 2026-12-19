@@ -24,12 +24,11 @@ executable.** Also `: unknown option` and `install.sh[21]: set:`. The scripts ha
 Windows line endings: download the repository fresh, or see
 [the vi recipe](Installation#before-you-copy-anything-windows-line-endings).
 
-**The unit stays on the Audi logo after installing with `PDC=1`.** The parking popup
+**The unit stays on the Audi logo after switching on the parking aid** (*Parking aid
+over CarPlay* in the CarPlay settings, or `PDC=1` before v1.2.6). The parking popup
 replaces stock HMI classes, and on firmware it was not checked against the HMI then does
-not start. Releases before v1.1.4 let `PDC=1` force it onto any firmware. Delete
-`mod/carplay/PDC` from the card and install again without `PDC=1`: the installer removes
-`pdc_hook.jar`. Over SSH, `rm /mnt/app/eso/hmi/lsd/jars/pdc_hook.jar` and a reboot do the
-same.
+not start. Run the installer with an empty `UNINSTALL` file on the card, or over SSH
+`rm /mnt/app/eso/hmi/lsd/jars/pdc_hook.jar` and reboot.
 
 **M.I.B. says "Nothing to do!".** That is M.I.B. V3.6 or later: its `Run individual
 script` runs `/mod/command.sh`, not `custom.sh`. Copy `command.sh` from this repository
@@ -64,9 +63,9 @@ Installers before 2026-08-31 could skip that edit; re-run the current one.
    [Compatibility](Compatibility#carplay-map-in-the-cluster).
    Some adapters bring the cluster map up only in a particular audio or connection
    mode, set on the adapter's own web page: one did after switching its audio mode to 3
-   ([#32](https://github.com/chefranov/mhi2-au37x-carplay/issues/32)). Also try an
-   empty `WIRELESS_MAP` file next to `install.sh` (underscore, not hyphen) and install
-   again — see [Installation](Installation).
+   ([#32](https://github.com/chefranov/mhi2-au37x-carplay/issues/32)). Also try
+   ticking *Map for wireless adapters* in *Connection manager → Options → CarPlay
+   settings* and reconnecting — see [Installation](Installation).
 2. **It is switched to the stock map.** A long press of the left steering-wheel roller
    swaps back; the choice is kept across ignition cycles.
 3. **The phone was plugged in before the reboot.** Unplug and plug back in.

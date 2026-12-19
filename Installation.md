@@ -70,16 +70,19 @@ finds its own location. Eject the card safely, since a card pulled without eject
 mount read-only. On a Mac, don't drop the folder over an existing `mod` folder: Finder
 replaces the folder rather than merging the two.
 
-To install without route guidance (and so without the cluster map, which rides on it),
-put an empty file at `mod/carplay/NO_RGI`. For everything but the
-cluster map, an empty `/mod/carplay/NO_ALTSCREEN`. With a wireless adapter that does
-not ask for the cluster screen (the Carlinkit 2Air), an empty `/mod/carplay/WIRELESS_MAP`
-offers it the cluster map anyway — see below. The parking popup beside CarPlay is off
-by default; an empty `/mod/carplay/PDC` installs it, and only on P5089 and Q2 P5088, the
-firmware it was checked against. Other firmware carries other versions of the HMI
-classes it replaces, and there it keeps the unit on the start logo. An empty
-`/mod/carplay/ETA_DEFAULT` starts the line under the maneuver on the arrival time
-instead of the next street. The files combine.
+Since v1.2.6 the features are switched on the unit, in *Connection manager → Options →
+CarPlay settings*, and installing again keeps those choices. The card takes only these
+empty files in `mod/carplay/`, and they combine:
+
+- `NO_RGI` — without route guidance (and so without the cluster map, which rides on it
+  and without the CarPlay settings), for a unit with another route-guidance mod;
+- `WIRELESS_CARPLAY` — install wireless CarPlay (beta, firmware listed in the README);
+  `NO_WIRELESS_CARPLAY` removes it again;
+- `IGNORE_CONFLICTS` — let jars the installer does not know through.
+
+The files `SPORT`, `NO_ALTSCREEN`, `WIRELESS_MAP`, `ETA_DEFAULT`, `MAP_ONLY` and `PDC`
+of earlier releases are ignored now; the installer says which menu row took each
+over.
 
 Insert the card and run `Advanced Settings → Run Custom Script` — on M.I.B. V3.6 and
 later the item is `Advanced Settings → Run individual script`, which runs
@@ -249,17 +252,15 @@ or the `NO_RGI` marker on the card.
 ## The CarPlay map in the cluster: on and off
 
 A **long press of the left steering-wheel roller** swaps the cluster between the
-CarPlay map and the stock one; the choice survives the ignition. To take the map out
-altogether, run the installer again with `ALTSCREEN=0` (or the `NO_ALTSCREEN` file on
-the card): it removes the map's files and leaves everything else.
+CarPlay map and the stock one; the choice survives the ignition. *CarPlay map in the
+cluster* in the CarPlay settings switches the map off altogether.
 
 **Wireless adapters.** The phone draws the cluster map only when the head unit offers it
 a second screen, and it is offered to whoever asks for it. A cable and most adapters
 ask; some, such as the Carlinkit 2Air (#25), do not, and then there is no map in the
-cluster. `WIRELESS_MAP=1 sh install.sh` (or an empty `WIRELESS_MAP` file on the card)
-offers it regardless. It is off by default: an adapter that cannot handle a second
-screen may take it for its main one and show a broken picture. If that happens, install
-again without it.
+cluster. *Map for wireless adapters* in the CarPlay settings offers it regardless. It
+is off by default: an adapter that cannot handle a second screen may take it for its
+main one and show a broken picture. If that happens, untick it again.
 
 ## What the installer changes
 
@@ -280,7 +281,8 @@ again without it.
 | `/mnt/app/armle/usr/sbin/mm-ipod` | replaced by a shim that preloads the hook | `mm-ipod.orig`, plus the real binary at `rgd_real/mm-ipod` |
 | `/mnt/app/eso/hmi/lsd/jars/coverart_hook.jar` | new file | — (delete to undo) |
 | `/mnt/app/eso/hmi/lsd/jars/dpad_hook.jar` | new file | — (delete to undo) |
-| `/mnt/app/eso/hmi/lsd/jars/pdc_hook.jar` | new file (parking sensors beside CarPlay), only with `PDC=1`, and only on P5089 / Q2 P5088 | — (delete to undo) |
+| `/mnt/app/eso/hmi/lib/pdc_hook.jar` | new file (parking sensors beside CarPlay), on firmware it was checked against; the HMI does not load it from there | — (delete to undo) |
+| `/mnt/app/eso/hmi/lsd/jars/pdc_hook.jar` | copied there by the *Parking aid over CarPlay* row of the CarPlay settings, removed when it is unticked | — (untick, or delete to undo) |
 | `/mnt/app/eso/hmi/lib/libcarplay_hook.so` | new file | — (delete to undo) |
 | `/mnt/system/etc/eso/production/smartphone_integrator.json` | one `LD_PRELOAD` entry added to the `carplay` child's `envs` | `…json.orig`, written once |
 | `/mnt/app/eso/hmi/lsd/jars/NavActiveIgnore.jar` | renamed to `….carplay-off` if M.I.B. put it there | renamed back by uninstall |
@@ -307,7 +309,7 @@ The jars need no loader change — `lsd.sh` already scans
 
 Just run `install.sh` again — there is no need to uninstall first. It overwrites the
 files, keeps the `.orig` backup it already made, and leaves the config alone once our
-`LD_PRELOAD` entry is there. A part you leave out this time (`RGI=0`, `ALTSCREEN=0`)
+`LD_PRELOAD` entry is there. A part you leave out this time (`RGI=0`)
 that an earlier install put there is taken off, so no old version keeps running beside
 the new one. The hook is put in place with `rename`, so an upgrade does
 not disturb a `dio_manager` that happens to be running; the new one takes effect at the
